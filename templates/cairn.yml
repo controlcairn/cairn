@@ -14,7 +14,7 @@
 #
 # Every command that reaches ControlCairn, `cairn check` as much as `cairn push` and `cairn pull`,
 # presents the job's own OIDC token from CAIRN_ID_TOKEN, once the project gives each included job
-# one for ControlCairn's address and a trust rule on the workspace admits the project (ADR-060).
+# one for ControlCairn's address and a trust rule on the program admits the project (ADR-060).
 # Each included command is its own job, `cairn-<command>`, so each is given its token:
 #
 #   cairn-check:
@@ -26,7 +26,7 @@
 #       CAIRN_ID_TOKEN:
 #         aud: <the scheme and host of ledger.server>
 #
-# Without it they read CAIRN_TOKEN, a masked CI/CD variable holding the workspace CI token.
+# Without it they read CAIRN_TOKEN, a masked CI/CD variable holding the program CI token.
 #
 # `command: drift` with `comment: true` keeps the merge request's one drift comment current: a note
 # naming each signed claim merging would demote, edited on every run, and saying so once nothing

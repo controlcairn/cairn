@@ -18,7 +18,7 @@
 # Every command that reaches ControlCairn, `cairn check` as much as `cairn push` and `cairn pull`,
 # presents the job's own OIDC token when the job may ask for one:
 # `permissions: id-token: write` on GitHub, `enable-openid-connect: true` on Forgejo, and a trust
-# rule on the workspace admitting the repository (ADR-060). With neither, they take the workspace CI
+# rule on the program admitting the repository (ADR-060). With neither, they take the program CI
 # token as `token`, from the CI system's secrets. `cairn drift` with `comment: true` keeps the pull request's one drift comment current,
 # with `forge-token`, a token that may comment on the pull request (#40). The SARIF file reaches
 # GitHub's code scanning through `github/codeql-action/upload-sarif`.
@@ -47,7 +47,7 @@ inputs:
       github
       markdown
   token:
-    description: The workspace CI token, for check, generate, drift, push and pull when the job has no identity token of its own.
+    description: The program CI token, for check, generate, drift, push and pull when the job has no identity token of its own.
     required: false
     default: ''
   comment:

@@ -5,7 +5,7 @@ against [ControlCairn](https://github.com/controlcairn). This repository holds c
 cairn action for GitHub, Forgejo and Gitea Actions, and the cairn template for GitLab CI. Nothing
 here needs a login or a token to download.
 
-This README is cairn 0.12.1's. Your workspace's **Connect your repository** panel in ControlCairn
+This README is cairn 0.13.0's. Your program's **Connect your repository** panel in ControlCairn
 writes the `cairn.yaml` and the CI job for your repository, filled in; the examples below are the
 same jobs, by hand.
 
@@ -14,7 +14,7 @@ same jobs, by hand.
 From npm, with Node 24 or later:
 
 ```bash
-npm install --global @controlcairn/cli@0.12.1
+npm install --global @controlcairn/cli@0.13.0
 cairn login
 cairn check
 ```
@@ -22,16 +22,16 @@ cairn check
 As a container image, with nothing to install:
 
 ```bash
-docker run --rm --volume "$PWD:/repo" --workdir /repo ghcr.io/controlcairn/cairn:0.12.1 verify
+docker run --rm --volume "$PWD:/repo" --workdir /repo ghcr.io/controlcairn/cairn:0.13.0 verify
 ```
 
 As one file, with no Node: download the file for your platform from the
-[cairn-v0.12.1 release](https://github.com/controlcairn/cairn/releases/tag/cairn-v0.12.1),
+[cairn-v0.13.0 release](https://github.com/controlcairn/cairn/releases/tag/cairn-v0.13.0),
 check it against the release's `SHA256SUMS`, and run it.
 
 ```bash
-curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.12.1/cairn-linux-x64
-curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.12.1/SHA256SUMS
+curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.13.0/cairn-linux-x64
+curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.13.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 chmod +x cairn-linux-x64 && ./cairn-linux-x64 --help
 ```
@@ -56,19 +56,19 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: controlcairn/cairn@cairn-v0.12.1
+      - uses: controlcairn/cairn@cairn-v0.13.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.12.1
+          image: ghcr.io/controlcairn/cairn:0.13.0
           command: check
       - if: github.event_name == 'push'
-        uses: controlcairn/cairn@cairn-v0.12.1
+        uses: controlcairn/cairn@cairn-v0.13.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.12.1
+          image: ghcr.io/controlcairn/cairn:0.13.0
           command: push
 ```
 
-The job presents its own identity token to ControlCairn, which a trust rule on your workspace's CI
-page admits. A job with no identity token passes the workspace's CI token as `token`, from the
+The job presents its own identity token to ControlCairn, which a trust rule on your program's CI
+page admits. A job with no identity token passes the program's CI token as `token`, from the
 repository's secrets.
 
 ## Forgejo and Gitea Actions
@@ -88,9 +88,9 @@ jobs:
     enable-openid-connect: true
     steps:
       - uses: https://data.forgejo.org/actions/checkout@v4
-      - uses: https://github.com/controlcairn/cairn@cairn-v0.12.1
+      - uses: https://github.com/controlcairn/cairn@cairn-v0.13.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.12.1
+          image: ghcr.io/controlcairn/cairn:0.13.0
           command: check
 ```
 
@@ -101,9 +101,9 @@ The template, included from this repository at the release:
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: https://raw.githubusercontent.com/controlcairn/cairn/cairn-v0.12.1/templates/cairn.yml
+  - remote: https://raw.githubusercontent.com/controlcairn/cairn/cairn-v0.13.0/templates/cairn.yml
     inputs:
-      image: ghcr.io/controlcairn/cairn:0.12.1
+      image: ghcr.io/controlcairn/cairn:0.13.0
       command: check
 cairn-check:
   id_tokens:
@@ -112,6 +112,19 @@ cairn-check:
 ```
 
 `aud` is the scheme and host of the `ledger.server` in your `cairn.yaml`.
+
+## Moving to 0.13.0 from an earlier cairn
+
+ControlCairn answers cairn 0.13.0 and later, so an earlier one's check fails until the repository
+makes two changes, in one commit:
+
+- **In `cairn.yaml`, rename `ledger.workspace` to `ledger.program`** and keep its value. cairn
+  refuses the old key, naming the new one.
+- **Name 0.13.0 wherever the repository names cairn**: the action's ref, the image, the GitLab
+  template's address and `@controlcairn/cli` in `package.json`.
+
+Every signature is made again: a signed statement names its program in a new field, and signatures
+made before it are cleared.
 
 ## Licence
 
