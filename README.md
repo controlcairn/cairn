@@ -5,7 +5,7 @@ against [ControlCairn](https://github.com/controlcairn). This repository holds c
 cairn action for GitHub, Forgejo and Gitea Actions, and the cairn template for GitLab CI. Nothing
 here needs a login or a token to download.
 
-This README is cairn 0.14.0's. Your program's **Connect your repository** panel in ControlCairn
+This README is cairn 0.15.0's. Your program's **Connect your repository** panel in ControlCairn
 writes the `cairn.yaml` and the CI job for your repository, filled in; the examples below are the
 same jobs, by hand.
 
@@ -14,7 +14,7 @@ same jobs, by hand.
 From npm, with Node 24 or later:
 
 ```bash
-npm install --global @controlcairn/cli@0.14.0
+npm install --global @controlcairn/cli@0.15.0
 cairn login
 cairn check
 ```
@@ -22,16 +22,16 @@ cairn check
 As a container image, with nothing to install:
 
 ```bash
-docker run --rm --volume "$PWD:/repo" --workdir /repo ghcr.io/controlcairn/cairn:0.14.0 verify
+docker run --rm --volume "$PWD:/repo" --workdir /repo ghcr.io/controlcairn/cairn:0.15.0 verify
 ```
 
 As one file, with no Node: download the file for your platform from the
-[cairn-v0.14.0 release](https://github.com/controlcairn/cairn/releases/tag/cairn-v0.14.0),
+[cairn-v0.15.0 release](https://github.com/controlcairn/cairn/releases/tag/cairn-v0.15.0),
 check it against the release's `SHA256SUMS`, and run it.
 
 ```bash
-curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.14.0/cairn-linux-x64
-curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.14.0/SHA256SUMS
+curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.15.0/cairn-linux-x64
+curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.15.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 chmod +x cairn-linux-x64 && ./cairn-linux-x64 --help
 ```
@@ -56,14 +56,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: controlcairn/cairn@cairn-v0.14.0
+      - uses: controlcairn/cairn@cairn-v0.15.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.14.0
+          image: ghcr.io/controlcairn/cairn:0.15.0
           command: check
       - if: github.event_name == 'push'
-        uses: controlcairn/cairn@cairn-v0.14.0
+        uses: controlcairn/cairn@cairn-v0.15.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.14.0
+          image: ghcr.io/controlcairn/cairn:0.15.0
           command: push
 ```
 
@@ -88,9 +88,9 @@ jobs:
     enable-openid-connect: true
     steps:
       - uses: https://data.forgejo.org/actions/checkout@v4
-      - uses: https://github.com/controlcairn/cairn@cairn-v0.14.0
+      - uses: https://github.com/controlcairn/cairn@cairn-v0.15.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.14.0
+          image: ghcr.io/controlcairn/cairn:0.15.0
           command: check
 ```
 
@@ -101,9 +101,9 @@ The template, included from this repository at the release:
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: https://raw.githubusercontent.com/controlcairn/cairn/cairn-v0.14.0/templates/cairn.yml
+  - remote: https://raw.githubusercontent.com/controlcairn/cairn/cairn-v0.15.0/templates/cairn.yml
     inputs:
-      image: ghcr.io/controlcairn/cairn:0.14.0
+      image: ghcr.io/controlcairn/cairn:0.15.0
       command: check
 cairn-check:
   id_tokens:
@@ -112,6 +112,20 @@ cairn-check:
 ```
 
 `aud` is the scheme and host of the `ledger.server` in your `cairn.yaml`.
+
+## Moving to 0.15.0 from an earlier cairn
+
+A questionnaire you confirm in ControlCairn becomes a pack your program pins, so its questions and the
+controls written for them come from that pack. `cairn pull` writes nothing for a questionnaire. Make
+these changes in one commit:
+
+- **Delete what an earlier `cairn pull` wrote for a questionnaire**, once the program pins the
+  questionnaire's pack: each `SRC-RQS-n`, `CIT-RQS-n-Q-m` and control in `requirements/RQS-n/`, with
+  its line in the manifest. A claim that cites one of those questions no longer does.
+- **Remove `program.requirements` from `cairn.yaml`** if it names one.
+- **Name 0.15.0 wherever the repository names cairn**: the action's ref, the image, the GitLab
+  template's address and `@controlcairn/cli` in `package.json`.
+- **Run `cairn generate`** and commit what it writes.
 
 ## Moving to 0.14.0 from an earlier cairn
 
