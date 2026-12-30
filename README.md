@@ -1,20 +1,50 @@
 # cairn
 
-`cairn` checks, generates, verifies, pushes and pulls a compliance program kept in its repository,
-against [ControlCairn](https://github.com/controlcairn). This repository holds cairn's releases, the
-cairn action for GitHub, Forgejo and Gitea Actions, and the cairn template for GitLab CI. Nothing
-here needs a login or a token to download.
+`cairn` takes the evidence a compliance program in [ControlCairn](https://github.com/controlcairn)
+finds in a repository's code. The program lives in ControlCairn; the repository is one source of its
+evidence. This repository holds cairn's releases, the cairn action for GitHub, Forgejo and Gitea
+Actions, and the cairn template for GitLab CI. Nothing here needs a login or a token to download.
 
-This README is cairn 0.15.2's. Your program's **Connect your repository** panel in ControlCairn
+This README is cairn 0.16.0's. Your program's **Connect your repository** panel in ControlCairn
 writes the `cairn.yaml` and the CI job for your repository, filled in; the examples below are the
 same jobs, by hand.
+
+## What cairn sends
+
+`cairn push`, run on your main branch, sends ControlCairn a fingerprint of each piece of code or
+document your program's evidence names, and of each piece a mark marks: a SHA-256 of the function,
+the Markdown section, the test suite or the file, cut the same way every time. Code itself never
+leaves your CI; a document's text is sent, so the person who signs it can read what they sign. When a
+fingerprint moves, the signatures on that evidence drop, and ControlCairn shows it unsigned until
+someone signs it again.
+
+`cairn check`, run on a pull request, sends the same fingerprints and prints which signatures the
+change would drop, with `--comment` as a comment on the pull request. It never fails the job for it.
+
+A mark is one comment line above the code or the heading it marks, naming the control and saying in
+a sentence what the code does for it:
+
+```python
+# cairn: CTL-ENCRYPT-AT-REST — encrypts each record before it is saved
+def encrypt_record(record):
+    ...
+```
+
+```markdown
+<!-- cairn: CTL-BACKUP — the nightly backup and how it is restored -->
+
+## Backups
+```
+
+A mark with `-` in place of the dash works the same. Each mark becomes a piece of evidence on that
+control, for the people who own it to sign.
 
 ## Install
 
 From npm, with Node 24 or later:
 
 ```bash
-npm install --global @controlcairn/cli@0.15.2
+npm install --global @controlcairn/cli@0.16.0
 cairn login
 cairn check
 ```
@@ -22,16 +52,16 @@ cairn check
 As a container image, with nothing to install:
 
 ```bash
-docker run --rm --volume "$PWD:/repo" --workdir /repo ghcr.io/controlcairn/cairn:0.15.2 verify
+docker run --rm --volume "$PWD:/repo" --workdir /repo ghcr.io/controlcairn/cairn:0.16.0 --help
 ```
 
 As one file, with no Node: download the file for your platform from the
-[cairn-v0.15.2 release](https://github.com/controlcairn/cairn/releases/tag/cairn-v0.15.2),
+[cairn-v0.16.0 release](https://github.com/controlcairn/cairn/releases/tag/cairn-v0.16.0),
 check it against the release's `SHA256SUMS`, and run it.
 
 ```bash
-curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.15.2/cairn-linux-x64
-curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.15.2/SHA256SUMS
+curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.16.0/cairn-linux-x64
+curl -fsSLO https://github.com/controlcairn/cairn/releases/download/cairn-v0.16.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 chmod +x cairn-linux-x64 && ./cairn-linux-x64 --help
 ```
@@ -56,14 +86,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: controlcairn/cairn@cairn-v0.15.2
+      - uses: controlcairn/cairn@cairn-v0.16.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.15.2
+          image: ghcr.io/controlcairn/cairn:0.16.0
           command: check
       - if: github.event_name == 'push'
-        uses: controlcairn/cairn@cairn-v0.15.2
+        uses: controlcairn/cairn@cairn-v0.16.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.15.2
+          image: ghcr.io/controlcairn/cairn:0.16.0
           command: push
 ```
 
@@ -88,9 +118,9 @@ jobs:
     enable-openid-connect: true
     steps:
       - uses: https://data.forgejo.org/actions/checkout@v4
-      - uses: https://github.com/controlcairn/cairn@cairn-v0.15.2
+      - uses: https://github.com/controlcairn/cairn@cairn-v0.16.0
         with:
-          image: ghcr.io/controlcairn/cairn:0.15.2
+          image: ghcr.io/controlcairn/cairn:0.16.0
           command: check
 ```
 
@@ -101,9 +131,9 @@ The template, included from this repository at the release:
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: https://raw.githubusercontent.com/controlcairn/cairn/cairn-v0.15.2/templates/cairn.yml
+  - remote: https://raw.githubusercontent.com/controlcairn/cairn/cairn-v0.16.0/templates/cairn.yml
     inputs:
-      image: ghcr.io/controlcairn/cairn:0.15.2
+      image: ghcr.io/controlcairn/cairn:0.16.0
       command: check
 cairn-check:
   id_tokens:
@@ -113,49 +143,19 @@ cairn-check:
 
 `aud` is the scheme and host of the `ledger.server` in your `cairn.yaml`.
 
-## Moving to 0.15.0 from an earlier cairn
+## Moving to 0.16.0 from an earlier cairn
 
-A questionnaire you confirm in ControlCairn becomes a pack your program pins, so its questions and the
-controls written for them come from that pack. `cairn pull` writes nothing for a questionnaire. Make
-these changes in one commit:
+A program lives in ControlCairn alone, and a repository is a source of its evidence. Make these
+changes in one commit:
 
-- **Delete what an earlier `cairn pull` wrote for a questionnaire**, once the program pins the
-  questionnaire's pack: each `SRC-RQS-n`, `CIT-RQS-n-Q-m` and control in `requirements/RQS-n/`, with
-  its line in the manifest. A claim that cites one of those questions no longer does.
-- **Remove `program.requirements` from `cairn.yaml`** if it names one.
-- **Name 0.15.0 wherever the repository names cairn**: the action's ref, the image, the GitLab
+- **Delete the program files** an earlier cairn wrote or read: the directories `program.root` in
+  `cairn.yaml` names, and the ledger bundle.
+- **Keep only `ledger` in `cairn.yaml`**, with its `server`, `organization` and `program`, and
+  `exclude` if some paths are not to be scanned. cairn refuses any other key.
+- **Run `check` on a pull request and `push` on the main branch**, in place of `generate`, `verify`,
+  `pull` and `drift`, which cairn no longer has.
+- **Name 0.16.0 wherever the repository names cairn**: the action's ref, the image, the GitLab
   template's address and `@controlcairn/cli` in `package.json`.
-- **Run `cairn generate`** and commit what it writes.
-
-## Moving to 0.14.0 from an earlier cairn
-
-One person signs a control's work, and a different person, who did none of it, reviews all of it. The
-steps a claim or a waiver goes through are `drafted`, `signed` and `reviewed`. Make these changes in
-one commit:
-
-- **In `cairn.yaml`, rename `ledger.workspace` to `ledger.program`** if it is still there, and keep
-  its value. cairn refuses the old key, naming the new one.
-- **Write each `state` in the new words.** A claim or a waiver is `drafted`, `signed` or `reviewed`,
-  and a control approval is `drafted` or `signed`. A term's `requires_effective_state` uses the same
-  words. `human-reviewed`, `source-verified` and `approved` are refused.
-- **Name both people on a claim and a waiver.** `signed_by` and `signed_at` name who signed it,
-  `reviewed_by` and `reviewed_at` the different person who reviewed it. Whoever signed or wrote it,
-  wrote or approved the control, or wrote its evidence cannot be its reviewer.
-- **Name who wrote a control** in its own file's `by`, as every other file does. A signature does not
-  cover the name, so adding it drops none.
-- **Where nobody else can review**, the Owner signs the small-team exception in ControlCairn, and the
-  file names it: `small_team_exception: STE-1`. It then needs no `reviewed_by`. `cairn verify` refuses
-  a name the ledger does not hold, or one the signature was not made under.
-- **Put evidence back to `drafted`.** Nobody signs evidence on its own: the signature on the claim
-  that cites it covers it, and so does that claim's review. `cairn check` refuses each evidence file
-  marked `signed` or `reviewed`, naming it.
-- **Name 0.14.0 wherever the repository names cairn**: the action's ref, the image, the GitLab
-  template's address and `@controlcairn/cli` in `package.json`.
-- **Run `cairn generate`** and commit what it writes.
-
-Every signature is made again: a signature covers the control and its evidence as well as the claim,
-and signatures made before it are cleared. `cairn verify` fails a review with no signature by someone
-else before it.
 
 ## Licence
 

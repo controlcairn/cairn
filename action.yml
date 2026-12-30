@@ -15,21 +15,24 @@
 #         markdown
 #         sarif:cairn.sarif
 #
-# Every command that reaches ControlCairn, `cairn check` as much as `cairn push` and `cairn pull`,
-# presents the job's own OIDC token when the job may ask for one:
-# `permissions: id-token: write` on GitHub, `enable-openid-connect: true` on Forgejo, and a trust
-# rule on the program admitting the repository (ADR-060). With neither, they take the program CI
-# token as `token`, from the CI system's secrets. `cairn drift` with `comment: true` keeps the pull request's one drift comment current,
-# with `forge-token`, a token that may comment on the pull request (#40). The SARIF file reaches
-# GitHub's code scanning through `github/codeql-action/upload-sarif`.
+# The repository is a source of evidence for a program that lives in ControlCairn (ADR-125):
+# `cairn push` on the default branch sends the fingerprints of the code and documents the program's
+# evidence names or a mark in the code marks, and `cairn check` on a pull request says which
+# signatures merging it would drop. Both present the job's own OIDC token when the job may ask for
+# one: `permissions: id-token: write` on GitHub, `enable-openid-connect: true` on Forgejo, and a
+# trust rule on the program admitting the repository (ADR-060). With neither, they take the program
+# CI token as `token`, from the CI system's secrets. `cairn check` with `comment: true` keeps the
+# pull request's one comment current, with `forge-token`, a token that may comment on the pull
+# request (#40). The SARIF file reaches GitHub's code scanning through
+# `github/codeql-action/upload-sarif`.
 name: cairn
-description: Check, generate, verify, push, pull or drift a compliance program kept in this repository, with ControlCairn's cairn.
+description: Send ControlCairn the fingerprints of the code and documents a program's evidence names, or check which signatures a pull request would drop.
 inputs:
   image:
     description: The cairn image to run.
     required: true
   command:
-    description: check, generate, verify, push, pull or drift.
+    description: check or push.
     required: false
     default: check
   root:
@@ -47,15 +50,15 @@ inputs:
       github
       markdown
   token:
-    description: The program CI token, for check, generate, drift, push and pull when the job has no identity token of its own.
+    description: The program CI token, for check and push when the job has no identity token of its own.
     required: false
     default: ''
   comment:
-    description: For drift, `true` keeps the pull request's one drift comment current.
+    description: For check, `true` keeps the pull request's one comment current.
     required: false
     default: 'false'
   forge-token:
-    description: For drift with comment, a token that may comment on the pull request.
+    description: For check with comment, a token that may comment on the pull request.
     required: false
     default: ''
   docker-args:

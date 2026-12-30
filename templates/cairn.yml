@@ -1,4 +1,5 @@
-# cairn as a GitLab CI component (#39, ADR-009): one job running the cairn image on the checkout,
+# cairn as a GitLab CI component (#39, ADR-009, ADR-125): one job running the cairn image on the
+# checkout, which a program in ControlCairn takes evidence from,
 # so behaviour cannot differ between CI systems. Its JUnit report reaches the pipeline's and the
 # merge request's test report; the Markdown summary is an artifact.
 #
@@ -12,8 +13,9 @@
 #         image: <the cairn image>
 #         command: check
 #
-# Every command that reaches ControlCairn, `cairn check` as much as `cairn push` and `cairn pull`,
-# presents the job's own OIDC token from CAIRN_ID_TOKEN, once the project gives each included job
+# `cairn push` on the default branch sends the fingerprints of the code and documents the program's
+# evidence names or a mark marks; `cairn check` in a merge request says which signatures merging it
+# would drop. Both present the job's own OIDC token from CAIRN_ID_TOKEN, once the project gives each included job
 # one for ControlCairn's address and a trust rule on the program admits the project (ADR-060).
 # Each included command is its own job, `cairn-<command>`, so each is given its token:
 #
@@ -28,9 +30,9 @@
 #
 # Without it they read CAIRN_TOKEN, a masked CI/CD variable holding the program CI token.
 #
-# `command: drift` with `comment: true` keeps the merge request's one drift comment current: a note
-# naming each signed claim merging would demote, edited on every run, and saying so once nothing
-# demotes any more (#145). GitLab's own job token cannot write merge request notes, so the project
+# `command: check` with `comment: true` keeps the merge request's one comment current: a note
+# naming each piece of evidence whose signatures merging would drop, edited on every run, and saying
+# so once nothing drops any more (#145). GitLab's own job token cannot write merge request notes, so the project
 # gives cairn its own: a project or group access token (Settings > Access tokens on the project, or
 # on the group for every project in it) with the Reporter role and the `api` scope, the least scope
 # that writes a note. Store it under Settings > CI/CD > Variables as CAIRN_FORGE_TOKEN,
@@ -42,7 +44,7 @@
 #     - remote: https://raw.githubusercontent.com/controlcairn/cairn/cairn-v<version>/templates/cairn.yml
 #       inputs:
 #         image: <the cairn image>
-#         command: drift
+#         command: check
 #         comment: true
 #   workflow:
 #     rules:
@@ -52,7 +54,7 @@ spec:
     image:
       description: The cairn image to run.
     command:
-      description: check, generate, verify, push, pull or drift.
+      description: check or push.
       default: check
     root:
       description: The directory holding cairn.yaml, relative to the checkout.
@@ -63,7 +65,7 @@ spec:
       description: Where the JUnit report is written, relative to the checkout.
       default: cairn-junit.xml
     comment:
-      description: For drift, `true` keeps the merge request's one drift comment current, with CAIRN_FORGE_TOKEN.
+      description: For check, `true` keeps the merge request's one comment current, with CAIRN_FORGE_TOKEN.
       default: 'false'
 ---
 cairn-$[[ inputs.command ]]:
